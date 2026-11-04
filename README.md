@@ -2,7 +2,7 @@
 
 **Due: Wednesday, Oct 28, 2026 at 11:59 PM PT**
 
-**Total: 100 points**
+**Total: 100 points + 10 quiz questions**
 
 
 ## Overview
@@ -56,7 +56,7 @@ Follow the procedure to get the tinker access:
 
 ## Submission Requirements
 
-### What to Submit
+### What to Submit on Canvas
 
 You must submit a **ZIP file** containing:
 
@@ -72,6 +72,14 @@ You must submit a **ZIP file** containing:
 2. **Completed writeup**:
    - Export `writeup.md` with all TODO sections filled out as a PDF file. 
 
+### Take the Timed Quiz
+
+After completing the assignment, you will take a short, timed quiz designed to assess your understanding of the concepts and implementation details covered in the homework. The quiz is open-handout: you may refer to this homework handout while taking it, so we recommend keeping it readily accessible.
+
+The quiz must be completed independently, in one sitting, and without the use of AI tools (e.g., ChatGPT, Claude, Gemini, or other AI assistants). You will have one attempt, and each question will have its own 1-minute time limit.
+
+Take the HW2 Quiz: https://stanforduniversity.qualtrics.com/jfe/form/SV_e9AjWNiigtNc0aG
+
 ## Important Notes
 
 - Make sure all wandb projects are set to **public visibility** for grading
@@ -83,6 +91,7 @@ You must submit a **ZIP file** containing:
 
 If you encounter issues:
 1. Check the [Tinker Cookbook](https://tinker-docs.thinkingmachines.ai/) documentation
-2. Consult course materials and office hours
+2. Ask AI
+3. Consult course materials and office hours
 
 Good luck with your personalization experiments!

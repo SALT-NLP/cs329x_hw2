@@ -23,6 +23,8 @@ from tinker_cookbook.supervised.types import ChatDatasetBuilder, ChatDatasetBuil
 
 @chz.chz
 class PrometheusV2PreferenceDataBuilder(ChatDatasetBuilder):
+    max_train_samples: int | None = 10_000  # None trains on the full ~199K examples; add the cap to reduce training cost.
+
     @property
     def comparison_renderer(self) -> PrometheusEvalComparisonRenderer:
         return PrometheusEvalComparisonRendererFromChatRenderer(self.renderer)
@@ -32,8 +34,12 @@ class PrometheusV2PreferenceDataBuilder(ChatDatasetBuilder):
     ) -> tuple[SupervisedDatasetFromHFDataset, SupervisedDatasetFromHFDataset | None]:
         dataset = load_dataset("kaist-ai/Preference-Collection", split="train")
         dataset = cast(Dataset, dataset)
+        # Shuffle before subsampling so the capped train set covers a mix of rubrics
+        dataset = dataset.shuffle(seed=0)
         test_ds = dataset.take(1024)
         train_ds = dataset.skip(1024)
+        if self.max_train_samples is not None:
+            train_ds = train_ds.take(self.max_train_samples)
 
         def comparison_to_datum(labeled_comparison: LabeledPrometheusEvalComparison) -> types.Datum:
             model_input, weights = self.comparison_renderer.to_tokens_weights(labeled_comparison)
@@ -70,6 +76,7 @@ def build_config(
     learning_rate: float,
     batch_size: int,
     eval_every: int,
+    max_train_samples: int | None,
     wandb_project: str | None = None,
     wandb_name: str | None = None,
 ) -> train.Config:
@@ -81,7 +88,9 @@ def build_config(
         batch_size=batch_size,
         train_on_what=TrainOnWhat.ALL_ASSISTANT_MESSAGES,
     )
-    dataset = PrometheusV2PreferenceDataBuilder(common_config=common_config)
+    dataset = PrometheusV2PreferenceDataBuilder(
+        common_config=common_config, max_train_samples=max_train_samples
+    )
     return train.Config(
         log_path=log_path,
         model_name=model_name,
@@ -101,8 +110,9 @@ def main(
     log_path: str = "results/prometheus_v2_preference_rm",
     max_length: int = 32768,
     learning_rate: float = 1e-4,
-    batch_size: int = 512,
-    eval_every: int = 200,
+    batch_size: int = 128,
+    eval_every: int = 20,
+    max_train_samples: int | None = 10_000,
     wandb_project: str = "tinker_personalization",
     wandb_name: str = "prometheus_v2_preference_rm_inkling_small",
 ):
@@ -114,6 +124,7 @@ def main(
         learning_rate=learning_rate,
         batch_size=batch_size,
         eval_every=eval_every,
+        max_train_samples=max_train_samples,
         wandb_project=wandb_project,
         wandb_name=wandb_name,
     )
